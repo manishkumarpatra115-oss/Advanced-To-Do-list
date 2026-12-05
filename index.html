@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kanban Task Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div>
+          <h1>Kanban Task Manager</h1>
+          <p class="subtitle">Organize work across To Do, In Progress, and Completed</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="search-box">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search tasks..."
+            aria-label="Search tasks"
+          />
+        </div>
+
+        <select id="priorityFilter" class="filter-select" aria-label="Filter by priority">
+          <option value="all">All Priorities</option>
+          <option value="high">High Priority</option>
+          <option value="medium">Medium Priority</option>
+          <option value="low">Low Priority</option>
+        </select>
+
+        <button type="button" id="themeToggle" class="btn btn-ghost btn-icon" title="Toggle dark mode" aria-label="Toggle color theme">
+          <svg class="icon sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="icon moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button type="button" id="addTaskBtn" class="btn btn-primary">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          New Task
+        </button>
+      </div>
+    </header>
+
+    <main class="board" id="kanbanBoard" aria-label="Kanban Board">
+      <section class="column" data-status="todo" aria-labelledby="heading-todo">
+        <div class="column-header">
+          <div class="column-title-group">
+            <span class="status-dot status-todo" aria-hidden="true"></span>
+            <h2 id="heading-todo">To Do</h2>
+            <span class="task-count" id="count-todo">0</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm quick-add-btn" data-status="todo" title="Add task to To Do" aria-label="Add task to To Do">+</button>
+        </div>
+        <div class="task-list" id="list-todo" data-status="todo" role="list"></div>
+      </section>
+
+      <section class="column" data-status="in-progress" aria-labelledby="heading-in-progress">
+        <div class="column-header">
+          <div class="column-title-group">
+            <span class="status-dot status-in-progress" aria-hidden="true"></span>
+            <h2 id="heading-in-progress">In Progress</h2>
+            <span class="task-count" id="count-in-progress">0</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm quick-add-btn" data-status="in-progress" title="Add task to In Progress" aria-label="Add task to In Progress">+</button>
+        </div>
+        <div class="task-list" id="list-in-progress" data-status="in-progress" role="list"></div>
+      </section>
+
+      <section class="column" data-status="completed" aria-labelledby="heading-completed">
+        <div class="column-header">
+          <div class="column-title-group">
+            <span class="status-dot status-completed" aria-hidden="true"></span>
+            <h2 id="heading-completed">Completed</h2>
+            <span class="task-count" id="count-completed">0</span>
+          </div>
+          <div class="column-actions">
+            <button type="button" id="clearCompletedBtn" class="btn btn-ghost btn-xs" title="Delete all completed tasks">Clear</button>
+            <button type="button" class="btn btn-ghost btn-sm quick-add-btn" data-status="completed" title="Add task to Completed" aria-label="Add task to Completed">+</button>
+          </div>
+        </div>
+        <div class="task-list" id="list-completed" data-status="completed" role="list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Task Create / Edit Modal -->
+  <div class="modal-backdrop" id="taskModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Create Task</h3>
+        <button type="button" id="closeModalBtn" class="btn btn-ghost btn-icon" aria-label="Close modal">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="taskForm" novalidate>
+        <input type="hidden" id="taskId" />
+
+        <div class="form-group">
+          <label for="taskTitle">Title <span class="required">*</span></label>
+          <input
+            type="text"
+            id="taskTitle"
+            maxlength="120"
+            placeholder="e.g., Design landing page wireframe"
+            required
+          />
+          <span class="field-error" id="titleError" role="alert"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="taskDescription">Description</label>
+          <textarea
+            id="taskDescription"
+            rows="3"
+            maxlength="600"
+            placeholder="Add notes, acceptance criteria, or links..."
+          ></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskStatus">Column</label>
+            <select id="taskStatus">
+              <option value="todo">To Do</option>
+              <option value="in-progress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="taskPriority">Priority</label>
+            <select id="taskPriority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="taskDueDate">Due Date</label>
+            <input type="date" id="taskDueDate" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="modalDeleteBtn" class="btn btn-danger" hidden>Delete Task</button>
+          <div class="modal-footer-right">
+            <button type="button" id="cancelModalBtn" class="btn btn-ghost">Cancel</button>
+            <button type="submit" id="saveTaskBtn" class="btn btn-primary">Save Task</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification (with optional Undo) -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toastMessage"></span>
+    <button type="button" id="toastUndoBtn" class="toast-undo" hidden>Undo</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
